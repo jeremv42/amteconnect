@@ -12,7 +12,7 @@
 #include "MemoryPatch.hpp"
 
 // 6 chars max
-std::string SERVER_NAME = "Amtenael";
+std::string SERVER_NAME = "DOL";
 
 static bool patch_game_memory(HANDLE hProcess, Patch patchs)
 {
@@ -20,7 +20,7 @@ static bool patch_game_memory(HANDLE hProcess, Patch patchs)
 	auto patched = false;
 	for (auto patch : MemoryPatch::patchs) {
 		auto applied = bool(patch->Apply(hProcess));
-		std::cerr << patch->GetName() << ": " << (applied ? "OK" : "KO") << std::endl;
+		// std::cerr << patch->GetName() << ": " << (applied ? "OK" : "KO") << std::endl;
 		patched = applied || patched;
 	}
 	return patched;
@@ -109,6 +109,9 @@ extern "C" __declspec(dllexport) int main(int ac, char const *const *av)
 	auto idx = hostPort.find(':');
 	std::string host = hostPort.substr(0, idx);
 	std::string port = hostPort.substr(idx + 1, hostPort.size() - 1 - idx);
+	if (idx == std::string::npos)
+		port = "10300";
+
 	WSADATA wsaData;
 	WSAStartup(MAKEWORD(2, 2), &wsaData);
 	auto hostent = gethostbyname(host.c_str());
@@ -123,14 +126,10 @@ extern "C" __declspec(dllexport) int main(int ac, char const *const *av)
 	auto gamePath = std::filesystem::path(gameDllPath).parent_path().string();
 	auto gameDll = std::filesystem::path(gameDllPath).filename().string();
 
-	std::string cmd = gameDll + " " + host + " " + port + " " + std::to_string(serverId) + " " + account + " " + password + " " + character + " " + realm;
-
 	if ((gamePath.c_str()) == 0 || gamePath.length() == 0)
 		gamePath = ".";
 
-	std::cerr << gamePath << std::endl;
-	std::cerr << cmd << std::endl;
-
+	std::string cmd = gameDll + " " + host + " " + port + " " + std::to_string(serverId) + " " + account + " " + password + " " + character + " " + realm;
 	if (!LaunchDaoc(gamePath.c_str(), cmd.c_str(), Patch(patches)))
 	{
 		auto lastError = GetLastError();

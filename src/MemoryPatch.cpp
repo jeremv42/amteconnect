@@ -42,7 +42,6 @@ public:
 
 		auto idx = FindSignature(GetSignature(), memory);
 		if (idx == -1) {
-			std::cerr << "FindSignature failed" << std::endl;
 			return nullptr;
 		}
 		auto addr = (char*)baseAddr + idx;
@@ -214,9 +213,12 @@ public:
 	}
 	virtual std::map<int, std::vector<uint8_t>> GetNewValues() const
 	{
+		std::string name = SERVER_NAME;
+		while (name.length() < 6)
+			name.push_back('_');
 		return std::map<int, std::vector<uint8_t>>
 		{
-			{ 0, { (uint8_t)SERVER_NAME[0], (uint8_t)SERVER_NAME[1], (uint8_t)SERVER_NAME[2], (uint8_t)SERVER_NAME[3], (uint8_t)SERVER_NAME[4], (uint8_t)SERVER_NAME[5], 'd', '.', 't', 'x', 't', 0, } },
+			{ 0, { (uint8_t)name[0], (uint8_t)name[1], (uint8_t)name[2], (uint8_t)name[3], (uint8_t)name[4], (uint8_t)name[5], 'd', '.', 't', 'x', 't', 0, } },
 		};
 	}
 };
